@@ -1,0 +1,68 @@
+name: Run Nifty 50 Backtest
+
+on:
+  workflow_dispatch:
+    inputs:
+      period:
+        description: "History window (e.g., 2y, 3y, 5y)"
+        required: false
+        default: "3y"
+      capital:
+        description: "Starting capital in INR"
+        required: false
+        default: "100000"
+      risk_pct:
+        description: "Risk per trade (%)"
+        required: false
+        default: "1.0"
+      brokerage:
+        description: "Brokerage per executed order in INR (0 for zero-delivery brokers)"
+        required: false
+        default: "0"
+      dp_charge:
+        description: "DP sell charge per scrip in INR"
+        required: false
+        default: "15.34"
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run V1 vs V2 backtest
+        run: |
+          python backtest.py \
+            --period "${{ inputs.period }}" \
+            --capital "${{ inputs.capital }}" \
+            --risk-pct "${{ inputs.risk_pct }}" \
+            --brokerage "${{ inputs.brokerage }}" \
+            --dp-charge "${{ inputs.dp_charge }}" \
+            --save-csv backtest_trades.csv \
+            --summary-md backtest_summary.md
+          cat backtest_summary.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload trade log CSV
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backtest-trades
+          path: backtest_trades.csv
+          if-no-files-found: ignore
