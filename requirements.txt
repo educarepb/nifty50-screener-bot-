@@ -1,0 +1,7 @@
+yfinance
+curl_cffi
+pandas
+numpy
+requests
+tzdata
+google-genai>=2.3.0
