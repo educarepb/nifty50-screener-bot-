@@ -1,0 +1,1 @@
+pick_id,signal_date,run_date,ticker,sector,ai_source,score,rsi14,return_20d_pct,vol_ratio_5v20,signal_close_inr,atr14_inr,planned_stop_inr,planned_target_inr,qty,status,entry_date,entry_price_inr,exit_date,exit_price_inr,exit_reason,hold_days,gross_return_pct,charges_inr,net_pnl_inr,net_return_pct,nifty_return_pct
